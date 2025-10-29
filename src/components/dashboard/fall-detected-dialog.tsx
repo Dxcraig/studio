@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import {
   AlertDialog,
   AlertDialogContent,
@@ -10,11 +10,12 @@ import {
   AlertDialogFooter,
 } from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
-import { Siren, Phone, MessageSquareWarning } from 'lucide-react';
+import { Siren, Phone, MessageSquareWarning, Volume2 } from 'lucide-react';
 
 interface FallDetectedDialogProps {
   isOpen: boolean;
   isEmergency: boolean;
+  audioUrl: string | null;
   onCancel: () => void;
   onConfirm: () => void;
 }
@@ -24,10 +25,12 @@ const COUNTDOWN_SECONDS = 15;
 export default function FallDetectedDialog({
   isOpen,
   isEmergency,
+  audioUrl,
   onCancel,
   onConfirm,
 }: FallDetectedDialogProps) {
   const [countdown, setCountdown] = useState(COUNTDOWN_SECONDS);
+  const audioRef = useRef<HTMLAudioElement>(null);
 
   useEffect(() => {
     if (isOpen && !isEmergency) {
@@ -46,6 +49,13 @@ export default function FallDetectedDialog({
       return () => clearInterval(timer);
     }
   }, [isOpen, isEmergency, onConfirm]);
+
+  useEffect(() => {
+    if (audioUrl && audioRef.current) {
+      audioRef.current.src = audioUrl;
+      audioRef.current.play().catch(e => console.error("Audio play failed", e));
+    }
+  }, [audioUrl]);
   
   const progress = (countdown / COUNTDOWN_SECONDS) * 100;
 
@@ -113,6 +123,16 @@ export default function FallDetectedDialog({
                   <p className="text-sm text-muted-foreground">An SMS with your location has been sent.</p>
                </div>
             </div>
+            {audioUrl && (
+              <div className="flex items-center gap-4 rounded-lg border p-4">
+                <Volume2 className="h-6 w-6 text-primary" />
+                <div>
+                  <p className="font-semibold">Playing Emergency Message</p>
+                  <p className="text-sm text-muted-foreground">An automated message is being played.</p>
+                  <audio ref={audioRef} controls className="mt-2 w-full" />
+                </div>
+              </div>
+            )}
           </div>
         )}
 

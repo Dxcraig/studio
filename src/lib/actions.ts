@@ -4,6 +4,7 @@ import {
   analyzeFallResponse,
   type FallResponseInput,
 } from '@/ai/flows/fall-response-analysis';
+import { generateEmergencyAudio, type EmergencyAudioInput } from '@/ai/flows/generate-emergency-audio';
 
 // A map of predefined sensor data simulations for demonstration purposes.
 const SENSOR_DATA_SIMULATIONS = {
@@ -54,5 +55,15 @@ export async function checkFallStatus() {
       reason: 'Could not analyze sensor data.',
       type: randomType,
     };
+  }
+}
+
+export async function getEmergencyAudio(input: EmergencyAudioInput) {
+  try {
+    const result = await generateEmergencyAudio(input);
+    return result;
+  } catch (error) {
+    console.error('Error generating emergency audio:', error);
+    return null;
   }
 }

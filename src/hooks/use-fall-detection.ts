@@ -1,8 +1,8 @@
 'use client';
 
 import { useState, useEffect, useCallback, useRef } from 'react';
-import { checkFallStatus } from '@/lib/actions';
-import type { ActivityLogEntry } from '@/lib/types';
+import { checkFallStatus, getEmergencyAudio } from '@/lib/actions';
+import type { ActivityLogEntry, GeolocationCoordinates } from '@/lib/types';
 import { useToast } from './use-toast';
 
 export function useFallDetection() {
@@ -10,6 +10,9 @@ export function useFallDetection() {
   const [isFallDetected, setIsFallDetected] = useState(false);
   const [isEmergency, setIsEmergency] = useState(false);
   const [activityLog, setActivityLog] = useState<ActivityLogEntry[]>([]);
+  const [location, setLocation] = useState<GeolocationCoordinates | null>(null);
+  const [audioUrl, setAudioUrl] = useState<string | null>(null);
+
   const { toast } = useToast();
   const intervalRef = useRef<NodeJS.Timeout | null>(null);
 
@@ -26,6 +29,30 @@ export function useFallDetection() {
     ].slice(0, 20)); // Keep last 20 entries
   }, []);
 
+  const getLocation = useCallback(() => {
+    if (navigator.geolocation) {
+      navigator.geolocation.getCurrentPosition(
+        (position) => {
+          const { latitude, longitude } = position.coords;
+          setLocation({ latitude, longitude });
+          logActivity('Location Acquired', `Lat: ${latitude.toFixed(4)}, Lon: ${longitude.toFixed(4)}`);
+        },
+        (error) => {
+          console.error('Geolocation error:', error);
+          logActivity('Location Error', 'Could not acquire location.');
+          toast({
+            variant: 'destructive',
+            title: 'Location Error',
+            description: 'Could not get your location. Emergency alerts may not include it.',
+          });
+        }
+      );
+    } else {
+      logActivity('Location Error', 'Geolocation is not supported by this browser.');
+    }
+  }, [logActivity, toast]);
+
+
   const stopMonitoring = useCallback(() => {
     if (intervalRef.current) {
       clearInterval(intervalRef.current);
@@ -38,6 +65,7 @@ export function useFallDetection() {
   const startMonitoring = useCallback(() => {
     setIsMonitoring(true);
     logActivity('Monitoring Started', 'Background monitoring for falls is active.');
+    getLocation(); // Get initial location
     
     intervalRef.current = setInterval(async () => {
       const result = await checkFallStatus();
@@ -53,7 +81,7 @@ export function useFallDetection() {
         }
       }
     }, 5000); // Check every 5 seconds
-  }, [logActivity, stopMonitoring]);
+  }, [logActivity, stopMonitoring, getLocation]);
 
   useEffect(() => {
     // Cleanup on unmount
@@ -75,6 +103,7 @@ export function useFallDetection() {
   const cancelAlert = () => {
     setIsFallDetected(false);
     setIsEmergency(false);
+    setAudioUrl(null);
     logActivity('Alert Cancelled', 'User confirmed they are okay.');
     toast({
       title: 'Alert Cancelled',
@@ -82,14 +111,26 @@ export function useFallDetection() {
     });
   };
 
-  const confirmEmergency = () => {
+  const confirmEmergency = async () => {
     setIsEmergency(true);
-    logActivity('Emergency Confirmed', 'Contacting emergency services and contacts.');
+    // Get the latest location
+    getLocation();
+
+    const locationString = location
+      ? `The user's last known location is latitude ${location.latitude.toFixed(4)}, longitude ${location.longitude.toFixed(4)}.`
+      : 'The user\'s location is not available.';
+
+    logActivity('Emergency Confirmed', `Contacting services. ${locationString}`);
     toast({
       title: 'Emergency Alert Sent',
       description: 'Emergency services and contacts have been notified.',
       variant: 'destructive',
     });
+    
+    const audioData = await getEmergencyAudio({ location: locationString });
+    if (audioData?.media) {
+      setAudioUrl(audioData.media);
+    }
   };
 
   return {
@@ -97,6 +138,7 @@ export function useFallDetection() {
     isFallDetected,
     isEmergency,
     activityLog,
+    audioUrl,
     handleToggleMonitoring,
     cancelAlert,
     confirmEmergency,

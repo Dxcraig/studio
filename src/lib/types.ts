@@ -20,3 +20,8 @@ export type ActivityLogEntry = {
   details: string;
   isFall: boolean;
 };
+
+export type GeolocationCoordinates = {
+  latitude: number;
+  longitude: number;
+};

@@ -11,6 +11,7 @@ export default function FallDetectionManager() {
     isFallDetected,
     isEmergency,
     activityLog,
+    audioUrl,
     handleToggleMonitoring,
     cancelAlert,
     confirmEmergency,
@@ -32,6 +33,7 @@ export default function FallDetectionManager() {
       <FallDetectedDialog
         isOpen={isFallDetected}
         isEmergency={isEmergency}
+        audioUrl={audioUrl}
         onCancel={cancelAlert}
         onConfirm={confirmEmergency}
       />
