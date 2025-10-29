@@ -88,10 +88,11 @@ export function SidebarNav() {
           <SidebarMenuItem>
             <SidebarMenuButton
               asChild
+              isActive={pathname === '/settings'}
               tooltip="Settings"
               onClick={() => setOpenMobile(false)}
             >
-              <Link href="#">
+              <Link href="/settings">
                 <Settings />
                 <span>Settings</span>
               </Link>
