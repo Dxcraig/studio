@@ -45,7 +45,8 @@ export function useFallDetection() {
             title: 'Location Error',
             description: 'Could not get your location. Emergency alerts may not include it.',
           });
-        }
+        },
+        { enableHighAccuracy: true } // Request high accuracy
       );
     } else {
       logActivity('Location Error', 'Geolocation is not supported by this browser.');

@@ -19,7 +19,7 @@ export default function Header() {
       <SidebarTrigger className="md:hidden" />
 
       <h1 className="text-xl font-semibold tracking-tight md:hidden">
-        SafeGuard
+        FallSentinel
       </h1>
 
       <div className="ml-auto flex items-center gap-4">

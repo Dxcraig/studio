@@ -40,7 +40,7 @@ export default function MonitoringPanel({
         </div>
         <p className="text-sm text-muted-foreground">
           {isMonitoring
-            ? 'SafeGuard is actively monitoring for falls in the background.'
+            ? 'FallSentinel is actively monitoring for falls in the background.'
             : 'Press the button to start monitoring for falls.'}
         </p>
         <Button

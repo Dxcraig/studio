@@ -54,7 +54,7 @@ export function SidebarNav() {
             onClick={() => setOpenMobile(false)}
           >
             <Logo className="h-7 w-7 text-primary" />
-            <h2 className="text-lg font-semibold tracking-tight">SafeGuard</h2>
+            <h2 className="text-lg font-semibold tracking-tight">FallSentinel</h2>
           </Link>
           <Badge
             variant="secondary"

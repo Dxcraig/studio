@@ -7,7 +7,7 @@ import { cn } from '@/lib/utils';
 const inter = Inter({ subsets: ['latin'], variable: '--font-sans' });
 
 export const metadata: Metadata = {
-  title: 'SafeGuard',
+  title: 'FallSentinel',
   description: 'Fall detector and emergency response app.',
 };
 
