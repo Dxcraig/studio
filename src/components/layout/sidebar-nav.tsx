@@ -15,6 +15,7 @@ import {
   SidebarMenuItem,
   SidebarMenuButton,
   SidebarFooter,
+  useSidebar,
 } from '@/components/ui/sidebar';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -41,12 +42,17 @@ const menuItems = [
 
 export function SidebarNav() {
   const pathname = usePathname();
+  const { setOpenMobile } = useSidebar();
 
   return (
     <>
       <SidebarHeader className="border-b">
         <div className="flex items-center gap-2.5 p-2">
-          <Link href="/" className="flex items-center gap-2">
+          <Link
+            href="/"
+            className="flex items-center gap-2"
+            onClick={() => setOpenMobile(false)}
+          >
             <Logo className="h-7 w-7 text-primary" />
             <h2 className="text-lg font-semibold tracking-tight">SafeGuard</h2>
           </Link>
@@ -66,6 +72,7 @@ export function SidebarNav() {
                 asChild
                 isActive={pathname === item.href}
                 tooltip={item.label}
+                onClick={() => setOpenMobile(false)}
               >
                 <Link href={item.href}>
                   <item.icon />
@@ -79,7 +86,11 @@ export function SidebarNav() {
       <SidebarFooter className="mt-auto border-t p-2">
         <SidebarMenu>
           <SidebarMenuItem>
-            <SidebarMenuButton asChild tooltip="Settings">
+            <SidebarMenuButton
+              asChild
+              tooltip="Settings"
+              onClick={() => setOpenMobile(false)}
+            >
               <Link href="#">
                 <Settings />
                 <span>Settings</span>
