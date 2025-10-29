@@ -27,24 +27,6 @@ export async function analyzeFallResponse(input: FallResponseInput): Promise<Fal
   return analyzeFallResponseFlow(input);
 }
 
-const prompt = ai.definePrompt({
-  name: 'fallResponsePrompt',
-  input: {schema: FallResponseInputSchema},
-  output: {schema: FallResponseOutputSchema},
-  prompt: `You are an expert in analyzing sensor data to detect falls. You will be provided with a series of sensor readings, and your task is to determine whether the data indicates a fall has occurred.
-
-  Consider the following factors:
-    - Sudden changes in acceleration
-    - Impact forces
-    - Changes in orientation
-    - Lack of movement after the event
-
-  Based on the analysis of these factors, determine if the sensor data indicates a likely fall. Provide a confidence score between 0 and 1.  Also, include a brief explanation of your reasoning.
-
-  Sensor Data: {{{sensorData}}}
-`,
-});
-
 const analyzeFallResponseFlow = ai.defineFlow(
   {
     name: 'analyzeFallResponseFlow',
@@ -52,6 +34,24 @@ const analyzeFallResponseFlow = ai.defineFlow(
     outputSchema: FallResponseOutputSchema,
   },
   async input => {
+    const prompt = ai.definePrompt({
+        name: 'fallResponsePrompt',
+        input: {schema: FallResponseInputSchema},
+        output: {schema: FallResponseOutputSchema},
+        prompt: `You are an expert in analyzing sensor data to detect falls. You will be provided with a series of sensor readings, and your task is to determine whether the data indicates a fall has occurred.
+
+        Consider the following factors:
+            - Sudden changes in acceleration
+            - Impact forces
+            - Changes in orientation
+            - Lack of movement after the event
+
+        Based on the analysis of these factors, determine if the sensor data indicates a likely fall. Provide a confidence score between 0 and 1.  Also, include a brief explanation of your reasoning.
+
+        Sensor Data: {{{sensorData}}}
+        `,
+    });
+
     try {
       const {output} = await prompt(input);
       return output!;
