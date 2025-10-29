@@ -1,5 +1,5 @@
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Settings } from 'lucide-react';
+import SettingsForm from '@/components/settings/settings-form';
 
 export default function SettingsPage() {
   return (
@@ -11,23 +11,14 @@ export default function SettingsPage() {
         <div>
           <h1 className="text-2xl font-bold tracking-tight">Settings</h1>
           <p className="text-muted-foreground">
-            Manage your application settings.
+            Manage your account and application preferences.
           </p>
         </div>
       </div>
-      <Card>
-        <CardHeader>
-          <CardTitle>Coming Soon</CardTitle>
-          <CardDescription>
-            This page is under construction.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <div className="flex h-48 items-center justify-center rounded-md border-2 border-dashed">
-            <p className="text-muted-foreground">Settings content will go here.</p>
-          </div>
-        </CardContent>
-      </Card>
+
+      <div className="mx-auto max-w-4xl">
+        <SettingsForm />
+      </div>
     </div>
   );
 }
